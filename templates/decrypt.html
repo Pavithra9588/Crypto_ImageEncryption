@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Decrypt File | AES-256 Encryption{% endblock %}
+
+{% block content %}
+<div class="glass-card mb-2">
+    <h1 class="hero-title">Decrypt File</h1>
+    <p class="subtitle">
+        Upload an encrypted <code>.aes</code> file and enter the original password to verify authenticity and recover the original file.
+    </p>
+</div>
+
+<div class="grid-2">
+    <div class="glass-card">
+        <h3>1. Upload .aes File &amp; Password</h3>
+        <div class="dropzone mt-1" id="dec-dropzone">
+            <div style="font-size:2rem;">🔓</div>
+            <p><strong>Drag &amp; Drop</strong> your <code>.aes</code> file here, or click to browse</p>
+            <input type="file" id="dec-file-input" class="hidden" accept=".aes">
+        </div>
+
+        <div id="dec-file-meta" class="hidden mt-1 mono-box">
+            <div><strong>Encrypted File:</strong> <span id="dec-meta-name"></span></div>
+            <div><strong>Size:</strong> <span id="dec-meta-size"></span></div>
+        </div>
+
+        <div class="form-group mt-1">
+            <label for="dec-password">Original Password</label>
+            <input type="password" id="dec-password" class="form-control" placeholder="Enter decryption password">
+        </div>
+
+        <div class="progress-wrap hidden" id="dec-progress-wrap">
+            <div class="progress-bar" id="dec-progress-bar"></div>
+        </div>
+
+        <div style="display:flex; gap:0.75rem;">
+            <button class="btn btn-cyan" id="dec-submit-btn">🔓 Decrypt File</button>
+            <button class="btn btn-outline" id="dec-reset-btn">↺ Reset</button>
+        </div>
+        <div id="dec-alert"></div>
+    </div>
+
+    <div class="glass-card">
+        <h3>2. AES Decryption Process</h3>
+        <div id="dec-steps-list" class="mono-box mt-1" style="font-size:0.84rem; line-height:1.75;">
+            <div>1. Read encrypted file</div>
+            <div>2. Extract salt and nonce</div>
+            <div>3. Derive AES-256 key using PBKDF2</div>
+            <div>4. Load ciphertext and authentication tag</div>
+            <div>5. Verify authentication</div>
+            <div>6. Perform AES-GCM decryption</div>
+            <div>7. Recover original file</div>
+            <div>8. Verify file integrity using SHA-256</div>
+            <div>9. Decryption successful</div>
+        </div>
+
+        <div id="dec-output-panel" class="hidden mt-2">
+            <div class="alert alert-success" id="dec-integrity-msg">✅ SUCCESS: Original file recovered perfectly. SHA-256 integrity verified.</div>
+            <div class="mono-box">
+                <div><strong>Recovered File:</strong> <span id="dec-out-name"></span></div>
+                <div><strong>Decrypted Size:</strong> <span id="dec-out-size"></span></div>
+                <div><strong>ORIGINAL FILE SHA-256:</strong> <span id="dec-out-orig-sha256"></span></div>
+                <div><strong>DECRYPTED FILE SHA-256:</strong> <span id="dec-out-sha256"></span></div>
+            </div>
+            <div class="mt-2">
+                <a id="dec-download-link" href="#" class="btn btn-primary">⬇ Download Original File</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="dec-vis-section" class="glass-card mt-2 hidden">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+        <div>
+            <span class="badge">REVERSE AES-256 TRANSFORMATIONS</span>
+            <h3 class="mt-1">All 14 Inverse AES-256 Rounds</h3>
+        </div>
+        <div style="display:flex; gap:0.5rem;">
+            <button class="btn btn-outline btn-sm" id="dec-prev-btn">◀ Previous</button>
+            <button class="btn btn-outline btn-sm" id="dec-next-btn">Next ▶</button>
+        </div>
+    </div>
+    <p style="color:var(--text-muted); font-size:0.86rem; margin-top:0.5rem;">
+        Reverse order: <strong>AddRoundKey → Inverse ShiftRows → Inverse SubBytes → Inverse MixColumns</strong> (no Inverse MixColumns in final round).
+    </p>
+    <div id="dec-round-detail" class="mt-2"></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/visualization.js') }}"></script>
+<script src="{{ url_for('static', filename='js/decryption.js') }}"></script>
+{% endblock %}

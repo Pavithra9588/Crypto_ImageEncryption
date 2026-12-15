@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+{% block title %}Encrypt File | AES-256 Encryption{% endblock %}
+
+{% block content %}
+<div class="glass-card mb-2">
+    <h1 class="hero-title">Encrypt File</h1>
+    <p class="subtitle">
+        Upload an image or document (<strong>JPG, JPEG, PNG, PDF, DOC, DOCX, PPT, PPTX</strong>, max 25 MB)
+        to encrypt it with <strong>AES-256-GCM</strong> and view the step-by-step AES-256 encryption process.
+    </p>
+</div>
+
+<div class="grid-2">
+    <div class="glass-card">
+        <h3>1. Upload File &amp; Enter Password</h3>
+        <div class="dropzone mt-1" id="enc-dropzone">
+            <div style="font-size:2rem;">📁</div>
+            <p><strong>Drag &amp; Drop</strong> your file here, or click to browse</p>
+            <input type="file" id="enc-file-input" class="hidden" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.ppt,.pptx">
+        </div>
+
+        <div id="enc-file-meta" class="hidden mt-1">
+            <div class="mono-box">
+                <div><strong>Filename:</strong> <span id="meta-name"></span></div>
+                <div><strong>Type:</strong> <span id="meta-type"></span> (<span id="meta-ext"></span>)</div>
+                <div><strong>Size:</strong> <span id="meta-size"></span></div>
+            </div>
+            <div id="enc-image-preview-wrap" class="hidden mt-1" style="text-align:center;">
+                <img id="enc-image-preview" alt="Preview" style="max-width:100%; max-height:200px; border-radius:10px; border:1px solid var(--card-border);">
+            </div>
+        </div>
+
+        <div class="form-group mt-1">
+            <label for="enc-password">Encryption Password</label>
+            <input type="password" id="enc-password" class="form-control" placeholder="Enter password (min 4 characters)">
+        </div>
+        <div class="form-group">
+            <label for="enc-confirm">Confirm Password</label>
+            <input type="password" id="enc-confirm" class="form-control" placeholder="Confirm password">
+        </div>
+
+        <div class="progress-wrap hidden" id="enc-progress-wrap">
+            <div class="progress-bar" id="enc-progress-bar"></div>
+        </div>
+
+        <div style="display:flex; gap:0.75rem; flex-wrap:wrap;">
+            <button class="btn btn-primary" id="enc-submit-btn">🔒 Encrypt File</button>
+            <button class="btn btn-outline" id="enc-reset-btn">↺ Reset</button>
+        </div>
+        <div id="enc-alert"></div>
+    </div>
+
+    <div class="glass-card">
+        <h3>2. Encrypted File Output</h3>
+        <div id="enc-output-placeholder" style="color:var(--text-muted); margin-top:1rem;">
+            Upload a file and click <strong>Encrypt File</strong> to generate your <code>.aes</code> file.
+        </div>
+        <div id="enc-output-panel" class="hidden mt-1">
+            <div class="alert alert-success">✅ Encryption successful!</div>
+            <div class="mono-box">
+                <div><strong>Encrypted File:</strong> <span id="out-filename"></span></div>
+                <div><strong>Original Size:</strong> <span id="out-orig-size"></span> | <strong>Encrypted Size:</strong> <span id="out-enc-size"></span></div>
+                <div><strong>Original SHA-256:</strong> <span id="out-sha256"></span></div>
+            </div>
+            <div class="mt-2">
+                <a id="enc-download-link" href="#" class="btn btn-cyan">⬇ Download Encrypted File</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- AES Encryption Process Section -->
+<div id="enc-vis-section" class="glass-card mt-2 hidden">
+    <span class="badge">AES-256 ENCRYPTION PROCESS</span>
+    <h2 class="mt-1">Step-by-Step AES-256 Visualization</h2>
+    <p style="color:var(--text-muted); font-size:0.88rem;">
+        Actual file encryption uses <strong>AES-256-GCM</strong>. The 14-round block visualization below uses a verified
+        <strong>AES-256 block-cipher</strong> implementation on the first 16 bytes of your file with a separate demonstration key.
+    </p>
+
+    <div class="grid-2 mt-2">
+        <div class="glass-card">
+            <h4>1. Original File (First 16 Bytes in Hex)</h4>
+            <div class="mono-box mt-1">
+                <div><strong>Filename:</strong> <span id="vis-filename"></span></div>
+                <div><strong>First 16 Bytes (Hex):</strong> <span id="vis-step1-hex"></span></div>
+            </div>
+        </div>
+        <div class="glass-card">
+            <h4>2. Key Generation (PBKDF2-HMAC-SHA256)</h4>
+            <div class="mono-box mt-1">
+                <div><strong>KDF:</strong> PBKDF2-HMAC-SHA256 (600,000 iterations)</div>
+                <div><strong>Random Salt (16B):</strong> <span id="vis-salt"></span></div>
+                <div><strong>Random Nonce (12B):</strong> <span id="vis-nonce"></span></div>
+                <div><strong>256-bit Key:</strong> <span id="vis-masked-key"></span> (Hidden for security)</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="glass-card mt-2">
+        <h4>3. AES State Matrix (4 × 4 Hexadecimal)</h4>
+        <div id="vis-initial-matrix" class="mt-1"></div>
+    </div>
+
+    <div class="glass-card mt-2">
+        <h4>4–7. Core Round 1 Transformations (SubBytes, ShiftRows, MixColumns, AddRoundKey)</h4>
+        <div class="grid-2 mt-1" id="vis-core-transforms"></div>
+    </div>
+
+    <div class="glass-card mt-2">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem;">
+            <h4>8. All 14 AES-256 Rounds</h4>
+            <div style="display:flex; gap:0.5rem;">
+                <button class="btn btn-outline btn-sm" id="vis-prev-btn">◀ Previous</button>
+                <button class="btn btn-outline btn-sm" id="vis-next-btn">Next ▶</button>
+            </div>
+        </div>
+        <div class="mt-1" style="font-size:0.85rem; color:var(--text-muted);">
+            Note: Rounds 1–13 include SubBytes, ShiftRows, MixColumns, and AddRoundKey. <strong>Round 14 (Final Round) does not include MixColumns.</strong>
+        </div>
+        <div id="vis-round-detail" class="mt-2"></div>
+    </div>
+
+    <div class="glass-card mt-2">
+        <h4>9 &amp; 10. Final Ciphertext, Authentication &amp; Download</h4>
+        <div class="mono-box mt-1">
+            <div><strong>Block Ciphertext (Hex):</strong> <span id="vis-final-ct"></span></div>
+            <div><strong>GCM Auth Tag (16B):</strong> <span id="vis-auth-tag"></span></div>
+        </div>
+        <div class="mt-2">
+            <a id="vis-download-link" href="#" class="btn btn-cyan">⬇ Download Encrypted File</a>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{{ url_for('static', filename='js/visualization.js') }}"></script>
+<script src="{{ url_for('static', filename='js/encryption.js') }}"></script>
+{% endblock %}

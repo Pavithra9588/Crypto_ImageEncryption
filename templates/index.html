@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | AES-256 Encryption{% endblock %}
+
+{% block content %}
+<div class="glass-card mb-2">
+    <span class="badge">CRYPTOGRAPHY &amp; NETWORK SECURITY</span>
+    <h1 class="hero-title mt-1">Image and Document Encryption Using AES-256</h1>
+    <p class="subtitle">
+        A secure web application for encrypting and decrypting images and documents using
+        <strong>AES-256-GCM</strong> and <strong>PBKDF2-HMAC-SHA256</strong>, with an interactive
+        step-by-step AES-256 visualization.
+    </p>
+    <div class="mt-2" style="display:flex; gap:1rem; flex-wrap:wrap;">
+        <a href="/encrypt" class="btn btn-primary">🔒 Encrypt File</a>
+        <a href="/decrypt" class="btn btn-cyan">🔓 Decrypt File</a>
+    </div>
+</div>
+
+<div class="grid-3 mb-2">
+    <div class="glass-card">
+        <div style="color:var(--text-muted); font-size:0.85rem;">TOTAL FILES ENCRYPTED</div>
+        <div class="stat-value" id="dash-enc-count">{{ stats.encrypted_count }}</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">Current session</div>
+    </div>
+    <div class="glass-card">
+        <div style="color:var(--text-muted); font-size:0.85rem;">TOTAL FILES DECRYPTED</div>
+        <div class="stat-value" id="dash-dec-count">{{ stats.decrypted_count }}</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">Current session</div>
+    </div>
+    <div class="glass-card">
+        <div style="color:var(--text-muted); font-size:0.85rem;">AES-256 INFORMATION</div>
+        <div class="stat-value" style="font-size:1.55rem; padding:0.35rem 0;">AES-256-GCM</div>
+        <div style="font-size:0.82rem; color:var(--text-muted);">256-bit Key • 14 Rounds • 128-bit Block</div>
+    </div>
+</div>
+
+<div class="glass-card">
+    <h3>Simple Encryption Workflow</h3>
+    <div class="workflow-flow" id="workflow-diagram">
+        <div class="wf-node active">Upload File</div><span class="wf-arrow">→</span>
+        <div class="wf-node active">Generate Key</div><span class="wf-arrow">→</span>
+        <div class="wf-node active">AES Encryption</div><span class="wf-arrow">→</span>
+        <div class="wf-node active">Encrypted File</div>
+    </div>
+</div>
+{% endblock %}
